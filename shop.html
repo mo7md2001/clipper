@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفرع — Clipper</title>
+<meta name="description" content="اختار الخدمة والحلاق والميعاد في Clipper.">
+<meta name="theme-color" content="#14110E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314110E'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='bold' fill='%23E9A13B' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="shop" class="has-sticky">
+<div class="pole"></div>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><b>CLIPPER</b><i></i><span>احجز حلاقك</span></a>
+    <nav class="main">
+      <a href="index.html">الحلاقين</a>
+      <a href="bookings.html">حجوزاتي</a>
+      <a class="btn-call" href="https://wa.me/201063705088" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z"/></svg>
+        <span>واتساب</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<section class="shophero">
+  <div class="ph"><img id="s-img" src="clip-shop1.webp" alt=""></div>
+  <div class="wrap inner">
+    <div class="crumbs"><a href="index.html">الحلاقين</a><span>/</span><span id="s-area">—</span></div>
+    <h1 id="s-name">—</h1>
+    <div class="sub">
+      <span id="s-open" class="badge"><i></i>—</span>
+      <span id="s-rating">—</span>
+      <span class="dot"></span>
+      <span id="s-hours">—</span>
+      <span class="dot"></span>
+      <span id="s-addr">—</span>
+    </div>
+    <div class="acts">
+      <a class="btn-call" id="s-wa" href="#" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z"/></svg>
+        واتساب الفرع
+      </a>
+      <a class="btn-line" id="s-tel" href="#">اتصل بالفرع</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="layout" style="padding:34px 0 70px">
+    <div>
+      <p style="margin:0 0 26px;font-size:16px;color:var(--ink-3);max-width:62ch" id="s-about"></p>
+
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="svc" role="tab">الخدمات</button>
+        <button data-tab="bar" role="tab">الحلاقين</button>
+        <button data-tab="rev" role="tab">التقييمات</button>
+      </div>
+
+      <div class="tabpane" data-pane="svc">
+        <p class="hint" style="color:var(--muted);font-size:14px;margin:0 0 14px">اختار خدمة أو أكتر — السعر والوقت بيتحدثوا لوحدهم.</p>
+        <div id="services"></div>
+      </div>
+
+      <div class="tabpane" data-pane="bar" hidden>
+        <p class="hint" style="color:var(--muted);font-size:14px;margin:0 0 14px">اختار الحلاق اللي يريحك، أو سيبها وأول حلاق فاضي هيستقبلك.</p>
+        <div id="barbers"></div>
+      </div>
+
+      <div class="tabpane" data-pane="rev" hidden>
+        <div id="reviews"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="sidecard">
+        <h4>ملخص الحجز</h4>
+        <div id="sum-lines" style="margin-bottom:10px"></div>
+        <div class="kv"><span>الحلاق</span><b id="sum-barber">—</b></div>
+        <div class="kv"><span>المدة التقديرية</span><b id="sum-dur">—</b></div>
+        <div class="tot"><span>الإجمالي</span><b id="sum-total">0 ج.م</b></div>
+        <button class="btn-block" id="to-book" style="margin-top:16px" disabled>اختار الميعاد ←</button>
+        <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0;text-align:center">الدفع في الفرع بعد الخدمة · إلغاء مجاني</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="stickybar">
+  <div>
+    <div class="tot"><b id="sticky-total">0 ج.م</b></div>
+    <div style="font-size:12px;color:var(--muted)" id="sticky-svc">اختار خدمة الأول</div>
+  </div>
+  <button class="btn-go" disabled>اختار الميعاد</button>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="legal">
+      <span>© <span id="year">2026</span> Clipper — نموذج عرض</span>
+      <span>الأسعار والتقييمات بيانات تجريبية</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
