@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تأكيد الحجز — Clipper</title>
+<meta name="description" content="اختار اليوم والميعاد وأكد حجزك.">
+<meta name="theme-color" content="#14110E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314110E'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='bold' fill='%23E9A13B' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="booking">
+<div class="pole"></div>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><b>CLIPPER</b><i></i><span>احجز حلاقك</span></a>
+    <nav class="main">
+      <a href="index.html">الحلاقين</a>
+      <a href="bookings.html">حجوزاتي</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="no-sel" class="success" hidden>
+    <h1>مفيش خدمة مختارة</h1>
+    <p>اختار فرع وخدمة الأول، وبعدها ارجع هنا.</p>
+    <a class="btn-block" href="index.html" style="max-width:260px;margin:0 auto">شوف الفروع</a>
+  </div>
+
+  <div class="booking" id="booking-body">
+    <div>
+      <div class="panel">
+        <h3>اختار اليوم</h3>
+        <p class="hint">المواعيد المتاحة على مدار الأسبوع الجاي.</p>
+        <div class="days" id="days"></div>
+        <h3 style="margin-top:22px">اختار الميعاد</h3>
+        <p class="hint">المواعيد المشطوبة محجوزة خلاص.</p>
+        <div class="times" id="times"></div>
+      </div>
+
+      <div class="panel">
+        <h3>بياناتك</h3>
+        <p class="hint">بنبعت تأكيد الحجز على رقم الموبايل.</p>
+        <label class="f" for="name">الاسم</label>
+        <input class="f" id="name" type="text" placeholder="اسمك زي ما تحب ننادي عليك" autocomplete="name">
+        <label class="f" for="phone">رقم الموبايل</label>
+        <input class="f" id="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="11">
+        <div class="errmsg" id="phone-err">اكتب رقم مصري صحيح (11 رقم يبدأ بـ 01).</div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="ticket">
+        <div class="top"><b>CLIPPER</b><span>تذكرة حجز</span></div>
+        <div class="perf"></div>
+        <div class="in">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:2px">الفرع</div>
+          <div style="font-weight:700;font-size:16px;margin-bottom:14px" id="b-shop">—</div>
+          <div id="b-lines" class="lines"></div>
+          <div class="li" style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0"><span style="color:var(--muted)">الحلاق</span><b id="b-barber">—</b></div>
+          <div class="li" style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0"><span style="color:var(--muted)">المدة</span><b id="b-dur">—</b></div>
+          <div class="li" style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0"><span style="color:var(--muted)">الميعاد</span><b id="sum-time" style="color:var(--red)">لسه مختارتش</b></div>
+          <div class="tot"><span>الإجمالي</span><b id="b-total">0 ج.م</b></div>
+          <button class="btn-block" id="confirm" disabled style="margin-top:16px">أكّد الحجز</button>
+          <a class="btn-block btn-ghost" href="shop.html" style="margin-top:8px;text-decoration:none">رجوع للفرع</a>
+          <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0;text-align:center">مفيش دفع أونلاين — بتدفع في الفرع</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="success" id="success" hidden>
+    <div class="tick"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <h1>تم الحجز</h1>
+    <p>احتفظ بالكود ده، هتحتاجه لما تيجي. بعتنالك تأكيد على الموبايل.</p>
+    <div class="ref" id="ref">CLP-0000</div>
+    <div class="panel" style="text-align:start;margin-top:20px">
+      <div class="kv"><span>الفرع</span><b id="s-shop">—</b></div>
+      <div class="kv"><span>الميعاد</span><b id="s-when">—</b></div>
+      <div class="kv"><span>الحلاق</span><b id="s-barber">—</b></div>
+      <div class="kv"><span>الإجمالي</span><b id="s-total">—</b></div>
+    </div>
+    <a class="btn-block" href="bookings.html" style="margin-top:18px">شوف حجوزاتي</a>
+    <a class="btn-block btn-ghost" href="index.html" style="margin-top:8px;text-decoration:none">احجز تاني</a>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="legal">
+      <span>© <span id="year">2026</span> Clipper — نموذج عرض</span>
+      <span>الدفع في الفرع · إلغاء مجاني</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
