@@ -10,6 +10,8 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  const src = (n) => (window.IMGS && window.IMGS[n]) || n;
+
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
 
   function stars(n, cls) {
@@ -101,7 +103,7 @@
         return `
         <article class="card rv">
           <a class="shot" href="shop.html?id=${s.id}" aria-label="${s.name}">
-            <img src="${s.img}" alt="داخل ${s.name} — ${s.area}" loading="lazy" width="800" height="600">
+            <img src="${src(s.img)}" alt="داخل ${s.name} — ${s.area}" loading="lazy" width="800" height="600">
             <span class="badge ${s.open ? '' : 'closed'}"><i></i>${s.open ? 'مفتوح دلوقتي' : 'مقفول دلوقتي'}</span>
             <span class="rating">${STAR}${s.rating.toFixed(1)}</span>
           </a>
@@ -156,7 +158,7 @@
     $('#s-hours').textContent = shop.hours;
     $('#s-rating').textContent = shop.rating.toFixed(1) + ' (' + shop.reviewsCount + ' تقييم)';
     $('#s-about').textContent = shop.about;
-    $('#s-img').src = shop.img;
+    $('#s-img').src = src(shop.img);
     $('#s-img').alt = 'داخل ' + shop.name;
     $('#s-open').innerHTML = '<i></i>' + (shop.open ? 'مفتوح دلوقتي' : 'مقفول دلوقتي');
     $('#s-open').className = 'badge ' + (shop.open ? '' : 'closed');
@@ -408,6 +410,10 @@
     if (page === 'shop') initShop();
     if (page === 'booking') initBooking();
     if (page === 'bookings') initBookings();
+    document.querySelectorAll('img').forEach(im => {
+      const k = im.getAttribute('src');
+      if (window.IMGS && window.IMGS[k]) im.src = window.IMGS[k];
+    });
     reveal();
     const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   });
