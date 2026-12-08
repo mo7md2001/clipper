@@ -4,182 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clipper — احجز حلاقك في دقيقة</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--gold:#c9a227;--dark:#141414;--bg:#f6f4ef;--card:#fff;--green:#1d8a4e;--red:#c0392b;--muted:#777}
-body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--dark);max-width:480px;margin:0 auto;min-height:100vh}
-header{background:var(--dark);color:#fff;padding:18px 16px 14px;text-align:center}
-header h1{font-size:26px;letter-spacing:1px}
-header h1 span{color:var(--gold)}
-header p{color:#bbb;font-size:13px;margin-top:4px}
-nav{display:flex;background:#fff;border-bottom:1px solid #e5e0d5;position:sticky;top:0;z-index:5}
-nav button{flex:1;padding:12px 4px;border:0;background:none;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
-nav button.active{color:var(--dark);border-bottom-color:var(--gold)}
-section{padding:16px;display:none}
-section.active{display:block}
-.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.shop{display:flex;gap:12px;cursor:pointer}
-.shop img{width:74px;height:74px;border-radius:10px;object-fit:cover;font-size:34px;background:#eee;display:flex;align-items:center;justify-content:center}
-.shop h3{font-size:17px}
-.shop .meta{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.6}
-.badge{display:inline-block;background:#fff3d6;color:#8a6d00;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:6px}
-.price{color:var(--green);font-weight:800}
-.chip{display:inline-block;padding:8px 14px;border:1.5px solid #ddd;border-radius:20px;margin:4px 4px 4px 0;cursor:pointer;font-size:14px;background:#fff}
-.chip.sel{background:var(--dark);color:#fff;border-color:var(--dark)}
-.chip.dis{opacity:.35;text-decoration:line-through;cursor:not-allowed}
-input,select{width:100%;padding:12px;border:1.5px solid #ddd;border-radius:10px;font-size:15px;margin:6px 0;font-family:inherit}
-.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--dark);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
-.btn.gold{background:var(--gold);color:#141414}
-.btn:disabled{opacity:.5}
-.step{display:none}
-.step.on{display:block}
-.steps-bar{display:flex;gap:6px;margin-bottom:14px}
-.steps-bar i{flex:1;height:5px;border-radius:4px;background:#ddd}
-.steps-bar i.done{background:var(--gold)}
-.qr{width:150px;height:150px;margin:10px auto;border:3px solid var(--dark);border-radius:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px;background:#fff}
-.qr b{background:var(--dark);border-radius:2px}
-.qr b.w{background:#fff}
-.ref{font-size:22px;font-weight:900;letter-spacing:2px;text-align:center;color:var(--green)}
-.center{text-align:center}
-.stars{color:var(--gold);font-size:18px}
-.review{border-top:1px solid #eee;padding-top:10px;margin-top:10px;font-size:14px;line-height:1.7}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:9px 4px;border-bottom:1px solid #eee;text-align:right}
-th{color:var(--muted);font-size:12px}
-.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
-.offer{border:2px dashed var(--gold);background:#fffbe8}
-.coupon{font-family:monospace;font-size:18px;font-weight:800;letter-spacing:2px}
-small{color:var(--muted)}
-</style>
+<meta name="description" content="احجز ميعادك في أقرب باربر شوب: اختار الفرع والخدمة والحلاق، وادفع في المحل. مواعيد دقيقة بدون انتظار.">
+<meta name="theme-color" content="#14110E">
+<meta property="og:title" content="Clipper — احجز حلاقك في دقيقة">
+<meta property="og:description" content="اختار الفرع والخدمة والحلاق، واحجز ميعادك أونلاين.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314110E'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='bold' fill='%23E9A13B' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header><h1>✂️ Clipper <span>كليبر</span></h1><p>احجز حلاقك في دقيقة — اكتشف، اختار، احجز</p></header>
-<nav>
-<button class="active" onclick="tab('book',this)">احجز الآن</button>
-<button onclick="tab('offers',this)">العروض</button>
-<button onclick="tab('reviews',this)">التقييمات</button>
-<button onclick="tab('dash',this)">لوحة الحلاق</button>
-</nav>
+<body data-page="index">
+<div class="pole"></div>
 
-<section id="book" class="active">
-<div class="steps-bar"><i id="bar1" class="done"></i><i id="bar2"></i><i id="bar3"></i><i id="bar4"></i></div>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><b>CLIPPER</b><i></i><span>احجز حلاقك</span></a>
+    <nav class="main">
+      <a class="on" href="index.html">الحلاقين</a>
+      <a href="bookings.html">حجوزاتي</a>
+      <a class="btn-call" href="https://wa.me/201063705088?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%8A%D8%B9%D8%A7%D8%AF" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.1-.2 0-.4.1-.5l.6-.7c.1-.2.1-.3 0-.5l-.7-1.7c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.4-.3.3-.9 1-.9 2.2 0 1.3 1 2.5 1.1 2.7.2.2 1.9 3 4.6 4 .7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/></svg>
+        <span>واتساب</span>
+      </a>
+    </nav>
+  </div>
+</header>
 
-<div class="step on" id="s1">
-<h2 style="margin-bottom:10px">1 — اختار المحل</h2>
-<div id="shops"></div>
-</div>
-
-<div class="step" id="s2">
-<h2 style="margin-bottom:10px">2 — اختار الحلاق والخدمة</h2>
-<div class="card"><h3 id="selShopName"></h3><p><small id="selShopMeta"></small></p></div>
-<h3 style="margin:8px 0">الحلاق</h3><div id="barbers"></div>
-<h3 style="margin:12px 0 8px">الخدمة</h3><div id="services"></div>
-<button class="btn" onclick="go(3)">التالي ←</button>
-<button class="btn" style="background:#eee;color:#333" onclick="go(1)">رجوع</button>
-</div>
-
-<div class="step" id="s3">
-<h2 style="margin-bottom:10px">3 — اختار اليوم والوقت</h2>
-<div class="card"><p><b id="selSummary"></b></p></div>
-<h3 style="margin:8px 0">اليوم</h3><div id="days"></div>
-<h3 style="margin:12px 0 8px">الوقت المتاح</h3><div id="times"></div>
-<button class="btn" onclick="go(4)">التالي ←</button>
-<button class="btn" style="background:#eee;color:#333" onclick="go(2)">رجوع</button>
-</div>
-
-<div class="step" id="s4">
-<h2 style="margin-bottom:10px">4 — بياناتك والتأكيد</h2>
-<input id="custName" placeholder="اسمك الكامل">
-<input id="custPhone" placeholder="رقم الموبايل — مثال 01012345678" inputmode="tel">
-<input id="couponIn" placeholder="كود خصم (جرّب CLIPPER20)">
-<p id="priceLine" style="font-size:17px;margin:8px 0"></p>
-<button class="btn gold" onclick="confirmBooking()">تأكيد الحجز ✓</button>
-<button class="btn" style="background:#eee;color:#333" onclick="go(3)">رجوع</button>
-</div>
-
-<div class="step" id="s5">
-<div class="card center">
-<div style="font-size:48px">✅</div>
-<h2>تم الحجز بنجاح!</h2>
-<p style="margin:8px 0">هنبعتلك تأكيد على واتساب قبل ميعادك بساعة</p>
-<div class="ref" id="refCode">CLP-0000</div>
-<p id="confirmText" style="line-height:1.9;margin-top:10px"></p>
-<div class="qr" id="qrBox"></div>
-<p><small>امسح الـ QR عند وصولك للمحل لتأكيد حضورك</small></p>
-<button class="btn" onclick="resetBooking()">حجز جديد</button>
-</div>
-</div>
+<section class="hero">
+  <div class="ph"><img src="clip-hero.webp" alt="داخل أحد فروع Clipper" width="1600" height="900" fetchpriority="high"></div>
+  <div class="wrap inner">
+    <div class="kicker lat">Barber booking · Cairo</div>
+    <h1>احجز دورك قبل ما <em>تطلع من البيت</em></h1>
+    <p class="sub">اختار الفرع، شوف المواعيد الفاضية، واحجز في أقل من دقيقة. مفيش انتظار على الكرسي ومفيش مكالمات.</p>
+  </div>
 </section>
 
-<section id="offers">
-<div class="card offer"><h3>🔥 خصم 20% على أول حجز</h3><p>لأي خدمة في أي محل على كليبر</p><p class="coupon">CLIPPER20</p><small>ساري حتى نهاية الشهر — مرة واحدة لكل عميل</small></div>
-<div class="card offer"><h3>💈 حلاقة + لحية = 150 جنيه بس</h3><p>بدل 190 جنيه — في محل The Gentlemen فقط</p><p class="coupon">GENT150</p></div>
-<div class="card offer"><h3>👨‍👦 الأب والابن</h3><p>احجز حلاقتين مع بعض وخد خصم 15% على التانية</p><p class="coupon">FAMILY15</p></div>
-<div class="card"><h3>🎁 نقاط كليبر</h3><p style="line-height:1.8">كل حجز = 10 نقاط. اجمع 50 نقطة وخد حلاقة مجانية. نقاطك الحالية: <b>30 نقطة</b></p></div>
+<div class="wrap searchbar">
+  <form class="searchcard" id="searchForm" onsubmit="return false">
+    <div class="field">
+      <label for="q">تدوّر على إيه؟</label>
+      <input id="q" type="search" placeholder="اسم الفرع أو المنطقة" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="area">المنطقة</label>
+      <select id="area"></select>
+    </div>
+    <button class="btn-go" type="submit" id="goBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      دوّر
+    </button>
+  </form>
+
+  <div class="stats">
+    <div class="stat"><b data-count="5">5</b><span>فرع في القاهرة والجيزة</span></div>
+    <div class="stat"><b data-count="12">12</b><span>حلاق متاح</span></div>
+    <div class="stat"><b><span data-count="4.8" data-dec="1">4.8</span>★</b><span>متوسط التقييم</span></div>
+    <div class="stat"><b data-count="0">0</b><span>دقيقة انتظار</span></div>
+  </div>
+</div>
+
+<section class="block wrap">
+  <div class="sec-head">
+    <div>
+      <h2>فروع قريبة منك</h2>
+      <p>كل فرع بيوري أقرب ميعاد فاضي، والسعر بيبدأ من كام.</p>
+    </div>
+    <span class="count-chip" id="count">5 فرع</span>
+  </div>
+
+  <div class="filters">
+    <button class="pill on" data-area="الكل">الكل</button>
+    <button class="pill" data-area="الدقي">الدقي</button>
+    <button class="pill" data-area="المهندسين">المهندسين</button>
+    <button class="pill" data-area="٦ أكتوبر">٦ أكتوبر</button>
+    <button class="pill" data-area="فيصل">فيصل</button>
+    <button class="pill" data-area="مدينة نصر">مدينة نصر</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="toggle" id="openOnly" aria-pressed="false"><i></i> المفتوح دلوقتي بس</button>
+    <div class="field" style="margin-inline-start:auto;padding:6px 10px;min-width:150px">
+      <label for="sort">ترتيب حسب</label>
+      <select id="sort">
+        <option value="rating">الأعلى تقييم</option>
+        <option value="price">الأرخص</option>
+        <option value="name">الاسم</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid" id="shops"></div>
 </section>
 
-<section id="reviews">
-<div class="card"><div class="stars">★★★★★</div><div class="review"><b>أحمد م.</b> — The Gentlemen<br>«أحسن تجربة حجز جربتها، وصلت لقيت الكرسي جاهز ومستنيني، مفيش انتظار خالص.»</div></div>
-<div class="card"><div class="stars">★★★★★</div><div class="review"><b>كريم س.</b> — Fade House<br>«الحلاق شاف صورتي من التطبيق وعمل نفس القصة بالظبط. التطبيق سهل والأسعار واضحة.»</div></div>
-<div class="card"><div class="stars">★★★★☆</div><div class="review"><b>محمود ع.</b> — Barberia<br>«حجزت الساعة 6، وصلت 6 بالظبط ودخلت على طول. ناقصهم بس يضيفوا دفع أونلاين.»</div></div>
-<div class="card center"><h3>تقييم كليبر العام</h3><div class="stars" style="font-size:26px">★★★★★ 4.8</div><p><small>من 2,340 تقييم</small></p></div>
+<section class="block wrap">
+  <div class="sec-head">
+    <div>
+      <h2>إزاي بيشتغل</h2>
+      <p>تلات خطوات وبس، من الموبايل.</p>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step rv"><h4>اختار الفرع</h4><p>شوف الفروع القريبة منك، تقييماتها، وأقرب ميعاد فاضي في كل فرع.</p></div>
+    <div class="step rv"><h4>اختار الخدمة والحلاق</h4><p>قصة، دقن، ماسك — والسعر بيتحسب قدامك قبل ما تأكد.</p></div>
+    <div class="step rv"><h4>اقفل ميعادك</h4><p>بتاخد كود حجز، وبتدفع في المحل بعد ما تخلص. الإلغاء مجاني قبل الميعاد.</p></div>
+  </div>
 </section>
 
-<section id="dash">
-<div class="card"><h3>💈 لوحة الحلاق — The Gentlemen</h3><p><small>اليوم: الثلاثاء 24 نوفمبر 2026</small></p></div>
-<div class="card"><h3>حجوزات اليوم — 8 حجوزات</h3>
-<table><tr><th>الوقت</th><th>العميل</th><th>الخدمة</th><th>الحالة</th></tr>
-<tr><td>10:00</td><td>أحمد م.</td><td>حلاقة</td><td class="ok">تم ✓</td></tr>
-<tr><td>11:00</td><td>كريم س.</td><td>حلاقة + لحية</td><td class="ok">تم ✓</td></tr>
-<tr><td>12:30</td><td>محمود ع.</td><td>لحية</td><td class="ok">تم ✓</td></tr>
-<tr><td>14:00</td><td>عمر خ.</td><td>حلاقة</td><td class="ok">قادم</td></tr>
-<tr><td>15:00</td><td>يوسف أ.</td><td>حلاقة + لحية</td><td class="ok">قادم</td></tr>
-<tr><td>16:30</td><td>—</td><td>—</td><td class="no">متاح</td></tr>
-<tr><td>18:00</td><td>حسن ت.</td><td>حلاقة أطفال</td><td class="ok">قادم</td></tr>
-<tr><td>19:30</td><td>—</td><td>—</td><td class="no">متاح</td></tr>
-</table></div>
-<div class="card"><h3>📊 إيراد اليوم</h3><p style="font-size:26px;font-weight:900">1,240 جنيه</p><p><small>من 6 حجوزات مؤكدة — متوسط الحجز 207 جنيه</small></p></div>
-<div class="card"><h3>🪑 حالة الكراسي الآن</h3><p style="line-height:2">كرسي 1 (أحمد): <span class="no">مشغول حتى 15:00</span><br>كرسي 2 (مصطفى): <span class="ok">متاح الآن</span><br>كرسي 3 (علي): <span class="ok">متاح الآن</span></p></div>
+<section class="wrap" style="padding-bottom:20px">
+  <div class="band rv">
+    <div>
+      <h3>عندك صالون أو باربر شوب؟</h3>
+      <p>نظام الحجز ده بيشتغل لفرع واحد أو عشرة، وفيه لوحة مواعيد ورسايل تذكير للعميل.</p>
+    </div>
+    <div class="actions">
+      <a class="btn-call" href="https://wa.me/201063705088?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%AD%D8%AC%D8%B2" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+      <a class="btn-line" href="tel:+201063705088">اتصل بينا</a>
+    </div>
+  </div>
 </section>
 
-<script>
-const SHOPS=[
- {id:1,emoji:'💈',name:'The Gentlemen',area:'مدينة نصر، القاهرة',rating:'4.9',reviews:812,price:120,barbers:['أحمد الشريف','مصطفى كامل','علي حسن'],services:[['حلاقة',120,30],['حلاقة + لحية',180,45],['لحية وتحديد',70,20],['حلاقة أطفال',90,25]]},
- {id:2,emoji:'✂️',name:'Fade House',area:'الزمالك، القاهرة',rating:'4.8',reviews:640,price:150,barbers:['كريم سامي','يوسف عادل'],services:[['حلاقة فايد',150,35],['حلاقة + لحية',210,50],['صبغة',250,40],['استشوار',80,20]]},
- {id:3,emoji:'🧔',name:'Barberia',area:'6 أكتوبر، الجيزة',rating:'4.7',reviews:455,price:100,barbers:['محمود عادل','حسن طارق','إسلام محمد'],services:[['حلاقة',100,30],['حلاقة + لحية',160,45],['لحية',60,15],['حلاقة + ماسك',200,60]]}
-];
-const DAYS=['اليوم — الثلاثاء 24 نوف','الأربعاء 25 نوف','الخميس 26 نوف','الجمعة 27 نوف','السبت 28 نوف'];
-const TIMES=['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
-let sel={shop:null,barber:null,service:null,day:null,time:null};
-function tab(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-function renderShops(){document.getElementById('shops').innerHTML=SHOPS.map(s=>`<div class="card shop" onclick="pickShop(${s.id})"><div style="font-size:40px">${s.emoji}</div><div><h3>${s.name}</h3><div class="meta">📍 ${s.area}<br>⭐ ${s.rating} (${s.reviews} تقييم) — يبدأ من <span class="price">${s.price} جنيه</span></div><span class="badge">متاح اليوم</span></div></div>`).join('')}
-function pickShop(id){sel.shop=SHOPS.find(s=>s.id===id);sel.barber=sel.shop.barbers[0];sel.service=sel.shop.services[0];
- document.getElementById('selShopName').textContent=sel.shop.emoji+' '+sel.shop.name;
- document.getElementById('selShopMeta').textContent=sel.shop.area+' — ⭐ '+sel.shop.rating;
- document.getElementById('barbers').innerHTML=sel.shop.barbers.map((b,i)=>`<span class="chip ${i===0?'sel':''}" onclick="pickChip(this,'barber','${b}')">${b}</span>`).join('');
- document.getElementById('services').innerHTML=sel.shop.services.map((sv,i)=>`<span class="chip ${i===0?'sel':''}" onclick="pickService(this,${i})">${sv[0]} — ${sv[1]} ج (${sv[2]} د)</span>`).join('');
- go(2)}
-function pickChip(el,key,val){el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');sel[key]=val}
-function pickService(el,i){el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');sel.service=sel.shop.services[i]}
-function go(n){document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));document.getElementById('s'+n).classList.add('on');
- for(let i=1;i<=4;i++){const b=document.getElementById('bar'+i);if(b)b.classList.toggle('done',i<=n)}
- if(n===3){document.getElementById('selSummary').textContent=sel.shop.name+' — '+sel.barber+' — '+sel.service[0]+' ('+sel.service[1]+' ج، '+sel.service[2]+' دقيقة)';
-  document.getElementById('days').innerHTML=DAYS.map((d,i)=>`<span class="chip ${i===0?'sel':''}" onclick="pickChip(this,'day','${d}');sel.day='${d}'">${d}</span>`).join('');sel.day=DAYS[0];
-  const taken=new Set(['11:00','14:00']);
-  document.getElementById('times').innerHTML=TIMES.map(t=>`<span class="chip ${taken.has(t)?'dis':''}" ${taken.has(t)?'':'onclick="pickChip(this,\'time\',\''+t+'\')"'}>${t}</span>`).join('');sel.time=null;}
- if(n===4){const c=document.getElementById('couponIn').value.trim().toUpperCase();
-  document.getElementById('priceLine').innerHTML='الإجمالي: <b>'+price()+' جنيه</b>'+(c==='CLIPPER20'?' <span class="ok">(خصم 20% مطبق ✓)</span>':' <small>— جرّب كود CLIPPER20</small>')}}
-function price(){let p=sel.service?sel.service[1]:0;const c=document.getElementById('couponIn').value.trim().toUpperCase();if(c==='CLIPPER20')p=Math.round(p*0.8);if(c==='GENT150'&&sel.shop.id===1)p=150;return p}
-function confirmBooking(){const name=document.getElementById('custName').value.trim();const phone=document.getElementById('custPhone').value.trim();
- if(!sel.time){alert('اختار وقت متاح الأول');go(3);return}
- if(!name||phone.length<11){alert('اكتب اسمك ورقم موبايل صحيح (11 رقم)');return}
- const ref='CLP-'+Math.floor(1000+Math.random()*9000);
- document.getElementById('refCode').textContent=ref;
- document.getElementById('confirmText').innerHTML='<b>'+name+'</b> — '+sel.shop.name+'<br>'+sel.barber+' — '+sel.service[0]+'<br>'+sel.day+' — الساعة '+sel.time+'<br>الإجمالي: <b>'+price()+' جنيه</b> — الدفع في المحل';
- document.getElementById('qrBox').innerHTML=Array.from({length:49},(_,i)=>`<b class="${(i*7+i*3)%5===0?'w':''}"></b>`).join('');
- document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));document.getElementById('s5').classList.add('on');window.scrollTo(0,0)}
-function resetBooking(){sel={shop:null,barber:null,service:null,day:null,time:null};document.getElementById('custName').value='';document.getElementById('custPhone').value='';document.getElementById('couponIn').value='';go(1)}
-renderShops();
-</script>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="brand" style="margin-bottom:10px"><b>CLIPPER</b><i></i></div>
+        <p style="margin:0;font-size:14px;max-width:34ch">نموذج عرض لنظام حجز باربر شوب. الفروع والأسعار والتقييمات بيانات تجريبية.</p>
+      </div>
+      <div>
+        <h5>الموقع</h5>
+        <a href="index.html">كل الفروع</a>
+        <a href="bookings.html">حجوزاتي</a>
+      </div>
+      <div>
+        <h5>تواصل</h5>
+        <a href="https://wa.me/201063705088" target="_blank" rel="noopener">واتساب</a>
+        <a href="tel:+201063705088">اتصال</a>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© <span id="year">2026</span> Clipper — نموذج عرض</span>
+      <span>صُنع في مصر</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
