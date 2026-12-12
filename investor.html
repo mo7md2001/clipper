@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clipper — احجز كرسي الحلاق، وادفع العربون أونلاين</title>
+<meta name="description" content="Clipper تطبيق حجز كراسي الحلاقة في مصر: العميل يحجز ويدفع عربون أونلاين هو عمولة المنصة، ويدفع الباقي في المحل. الحلاق ما بيدفعش حاجة.">
+<style>
+  :root{
+    --bg:#050807;
+    --panel:#0b120e;
+    --panel-2:#0e1711;
+    --line:#1d2b21;
+    --line-soft:#16211a;
+    --text:#f2f5f2;
+    --muted:#9db3a4;
+    --faint:#6d8272;
+    --green:#2fbf71;
+    --green-deep:#0d3b22;
+    --green-ink:#06231588;
+    --danger:#e0564b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  section{padding:72px 0;border-top:1px solid var(--line-soft)}
+  h2{font-size:clamp(26px,4.5vw,38px);font-weight:800;line-height:1.35;margin-bottom:12px}
+  h3{font-size:19px;font-weight:700;margin-bottom:8px}
+  p{color:var(--muted)}
+  .lead{font-size:18px;max-width:680px}
+  .kicker{color:var(--green);font-weight:700;font-size:14px;letter-spacing:.4px;margin-bottom:10px}
+  .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+
+  /* ---------- top bar ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(5,8,7,.92);
+    border-bottom:1px solid var(--line-soft);
+    backdrop-filter:blur(8px);
+  }
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:.5px}
+  .logo .mark{
+    width:34px;height:34px;border-radius:9px;background:var(--green);
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .logo .mark svg{width:20px;height:20px;display:block}
+  .logo small{display:block;font-size:11px;font-weight:600;color:var(--faint);letter-spacing:1.5px;line-height:1.2}
+  nav{display:flex;gap:22px;font-size:15px}
+  nav a{color:var(--muted);text-decoration:none;font-weight:600}
+  nav a:hover{color:var(--text)}
+  .btn{
+    display:inline-block;background:var(--green);color:#04150b;font-weight:800;
+    padding:12px 26px;border-radius:10px;border:1px solid var(--green);
+    text-decoration:none;font-size:16px;cursor:pointer;font-family:inherit;
+    transition:background .15s ease;
+  }
+  .btn:hover{background:#3ad483}
+  .btn:disabled{background:var(--green-deep);border-color:var(--green-deep);color:var(--faint);cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--green);color:var(--green)}
+  .btn.small{padding:9px 18px;font-size:14px}
+  @media(max-width:720px){nav{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{padding:84px 0 72px;border-top:none}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:start}
+  @media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:36px}}
+  .hero h1{font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1.3;margin-bottom:18px}
+  .hero h1 .hl{color:var(--green)}
+  .hero .sub{font-size:19px;color:var(--muted);max-width:560px;margin-bottom:30px}
+  .hero .sub b{color:var(--text)}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .hero-note{font-size:13px;color:var(--faint)}
+
+  /* stats: one big primary + three small secondary */
+  .stats{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+  .stat-main{padding:28px 28px 22px;border-bottom:1px solid var(--line-soft)}
+  .stat-main .big{font-size:clamp(64px,9vw,92px);font-weight:900;line-height:1;color:var(--green)}
+  .stat-main .cap{font-size:16px;font-weight:700;margin-top:8px}
+  .stat-main .cap span{color:var(--muted);font-weight:500}
+  .stat-row{display:grid;grid-template-columns:1fr 1fr 1fr}
+  .stat-small{padding:18px 20px}
+  .stat-small + .stat-small{border-inline-start:1px solid var(--line-soft)}
+  .stat-small .v{font-size:30px;font-weight:900;line-height:1.15}
+  .stat-small .v em{font-style:normal;color:var(--green)}
+  .stat-small .l{font-size:13px;color:var(--muted);line-height:1.6;margin-top:4px}
+  @media(max-width:480px){
+    .stat-row{grid-template-columns:1fr}
+    .stat-small + .stat-small{border-inline-start:none;border-top:1px solid var(--line-soft)}
+  }
+
+  /* problem strip */
+  .problems{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin-top:44px;overflow:hidden}
+  .problem{padding:24px 26px}
+  .problem + .problem{border-inline-start:1px solid var(--line-soft)}
+  .problem .t{font-weight:800;font-size:17px;margin-bottom:6px}
+  .problem p{font-size:15px}
+  @media(max-width:760px){
+    .problems{grid-template-columns:1fr}
+    .problem + .problem{border-inline-start:none;border-top:1px solid var(--line-soft)}
+  }
+
+  /* ---------- booking demo ---------- */
+  .demo-tag{
+    display:inline-block;font-size:12px;font-weight:700;color:var(--green);
+    border:1px solid var(--green-deep);border-radius:999px;padding:2px 12px;
+    background:var(--panel-2);vertical-align:middle;margin-inline-start:10px;
+  }
+  .demo{
+    margin-top:34px;border:1px solid var(--line);border-radius:18px;
+    background:var(--panel);overflow:hidden;
+  }
+  .demo-head{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:18px 26px;border-bottom:1px solid var(--line-soft);background:var(--panel-2);
+  }
+  .demo-head .t{font-weight:800;font-size:17px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap}
+  .steps span{
+    font-size:12.5px;font-weight:700;color:var(--faint);
+    border:1px solid var(--line-soft);border-radius:999px;padding:3px 12px;
+  }
+  .steps span.on{color:#04150b;background:var(--green);border-color:var(--green)}
+  .steps span.done{color:var(--green);border-color:var(--green-deep)}
+  .demo-body{display:grid;grid-template-columns:1fr 320px;min-height:480px}
+  @media(max-width:860px){.demo-body{grid-template-columns:1fr}}
+  .demo-main{padding:26px}
+  .step-label{font-size:13px;font-weight:800;color:var(--green);letter-spacing:.5px;margin-bottom:4px}
+  .step-title{font-size:21px;font-weight:800;margin-bottom:18px}
+  .choices{display:grid;gap:12px}
+  .choices.two{grid-template-columns:1fr 1fr}
+  @media(max-width:560px){.choices.two{grid-template-columns:1fr}}
+  .choice{
+    text-align:start;width:100%;background:var(--panel-2);color:var(--text);
+    border:1px solid var(--line);border-radius:12px;padding:16px 18px;cursor:pointer;
+    font-family:inherit;font-size:16px;transition:border-color .12s ease,background .12s ease;
+  }
+  .choice:hover{border-color:var(--green-deep)}
+  .choice.sel{border-color:var(--green);background:#0d2016}
+  .choice:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+  .choice .ct{font-weight:800;font-size:16.5px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .choice .cd{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.65}
+  .choice .price{color:var(--green);font-weight:900;white-space:nowrap}
+  .slots{display:flex;flex-wrap:wrap;gap:10px}
+  .slot{
+    background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px 18px;cursor:pointer;font-family:inherit;
+    font-size:15.5px;font-weight:700;transition:border-color .12s ease,background .12s ease;
+  }
+  .slot:hover{border-color:var(--green-deep)}
+  .slot.sel{border-color:var(--green);background:#0d2016;color:var(--green)}
+  .slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+  .demo-nav{display:flex;justify-content:space-between;gap:14px;margin-top:28px;flex-wrap:wrap}
+
+  .summary{
+    border-inline-start:1px solid var(--line-soft);background:var(--panel-2);
+    padding:26px;display:flex;flex-direction:column;gap:0;
+  }
+  @media(max-width:860px){.summary{border-inline-start:none;border-top:1px solid var(--line-soft)}}
+  .summary h4{font-size:15px;font-weight:800;margin-bottom:16px}
+  .sum-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:14.5px}
+  .sum-row .k{color:var(--muted)}
+  .sum-row .v{font-weight:700;text-align:end}
+  .sum-row .v.empty{color:var(--faint);font-weight:500}
+  .sum-total{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .sum-total .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0}
+  .sum-total .row .k{color:var(--muted);font-size:14.5px}
+  .sum-total .row .v{font-weight:800}
+  .sum-total .deposit .v{font-size:30px;font-weight:900;color:var(--green)}
+  .sum-note{font-size:12.5px;color:var(--faint);line-height:1.7;margin-top:12px}
+  .summary .btn{width:100%;margin-top:20px;text-align:center}
+
+  .confirm-box{text-align:center;padding:14px 6px 6px}
+  .confirm-box .ok{
+    width:66px;height:66px;border-radius:50%;background:var(--green);margin:0 auto 18px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .confirm-box .ok svg{width:32px;height:32px}
+  .confirm-box h3{font-size:24px}
+  .code{
+    display:inline-block;margin:16px 0 6px;border:1.5px dashed var(--green);
+    border-radius:12px;padding:12px 30px;font-size:26px;font-weight:900;letter-spacing:3px;color:var(--green);
+    background:#0d2016;
+  }
+  .confirm-lines{max-width:420px;margin:14px auto 0;text-align:start}
+
+  /* ---------- how it works ---------- */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+  @media(max-width:820px){.two-col{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:30px}
+  .card .who{font-size:13px;font-weight:800;color:var(--green);letter-spacing:.5px;margin-bottom:6px}
+  .flow{list-style:none;margin-top:16px;counter-reset:step}
+  .flow li{
+    counter-increment:step;position:relative;padding:12px 0 12px 0;
+    padding-inline-start:46px;border-top:1px solid var(--line-soft);color:var(--muted);font-size:15.5px;
+  }
+  .flow li:first-child{border-top:none}
+  .flow li::before{
+    content:counter(step);position:absolute;inset-inline-start:0;top:12px;
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--green-deep);
+    color:var(--green);font-weight:900;font-size:14px;
+    display:flex;align-items:center;justify-content:center;background:var(--panel-2);
+  }
+  .flow li b{color:var(--text)}
+
+  /* ---------- money model ---------- */
+  .money-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px;align-items:stretch}
+  @media(max-width:820px){.money-grid{grid-template-columns:1fr}}
+  .example{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:30px}
+  .example .cut{font-size:15px;color:var(--muted)}
+  .example .cut .num{font-size:44px;font-weight:900;color:var(--text);line-height:1.2}
+  .split{margin-top:22px;border-top:1px solid var(--line-soft)}
+  .split .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+  .split .row .k{color:var(--muted);font-size:15px}
+  .split .row .k b{color:var(--text);display:block;font-size:16px}
+  .split .row .v{font-size:26px;font-weight:900;white-space:nowrap}
+  .split .row.dep .v{color:var(--green)}
+  .split .row.zero .v{color:var(--green)}
+  .bar-split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:22px;border:1px solid var(--line)}
+  .bar-split .a{background:var(--green)}
+  .bar-split .b{background:var(--green-deep)}
+  .bar-legend{display:flex;justify-content:space-between;font-size:12.5px;color:var(--faint);margin-top:8px}
+  .points{list-style:none;display:grid;gap:0}
+  .points li{padding:16px 0;border-bottom:1px solid var(--line-soft);color:var(--muted);font-size:15.5px}
+  .points li:first-child{padding-top:4px}
+  .points li b{color:var(--text)}
+  .points li .n{color:var(--green);font-weight:900}
+
+  /* ---------- guarantee ---------- */
+  .guarantee-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin-top:34px;overflow:hidden}
+  .g-item{padding:26px 28px}
+  .g-item:nth-child(odd){border-inline-end:1px solid var(--line-soft)}
+  .g-item:nth-child(-n+2){border-bottom:1px solid var(--line-soft)}
+  .g-item .t{font-weight:800;font-size:17.5px;margin-bottom:6px}
+  .g-item .t .tick{color:var(--green);font-weight:900;margin-inline-end:8px}
+  .g-item p{font-size:15px}
+  @media(max-width:700px){
+    .guarantee-grid{grid-template-columns:1fr}
+    .g-item:nth-child(odd){border-inline-end:none}
+    .g-item{border-bottom:1px solid var(--line-soft)}
+    .g-item:last-child{border-bottom:none}
+  }
+
+  /* ---------- pilot & roadmap ---------- */
+  .pilot{border:1px solid var(--green-deep);border-radius:var(--radius);background:#0a1a10;padding:34px;margin-top:34px}
+  .pilot .nums{display:flex;gap:44px;flex-wrap:wrap;margin-top:20px}
+  .pilot .nums .item .v{font-size:44px;font-weight:900;color:var(--green);line-height:1.15}
+  .pilot .nums .item .l{font-size:14px;color:var(--muted);max-width:180px;line-height:1.65}
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+  @media(max-width:820px){.road{grid-template-columns:1fr}}
+  .road .card .phase{font-size:12.5px;font-weight:800;color:var(--faint);letter-spacing:.5px;margin-bottom:8px}
+  .road .card p{font-size:15px}
+
+  footer{border-top:1px solid var(--line-soft);padding:44px 0 54px}
+  .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .foot p{font-size:14px;max-width:520px}
+  .foot .fine{font-size:12.5px;color:var(--faint);margin-top:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="logo">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#04150b" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+          <path d="M8.5 8.2 20 19M8.5 15.8 20 5"/>
+        </svg>
+      </span>
+      <span>CLIPPER<small>BARBER BOOKING</small></span>
+    </div>
+    <nav>
+      <a href="#demo">جرّب الحجز</a>
+      <a href="#how">بيشتغل إزاي</a>
+      <a href="#money">نموذج الفلوس</a>
+      <a href="#pilot">خطة الانطلاق</a>
+    </nav>
+    <a class="btn small" href="#demo">احجز كرسيك</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<div class="wrap hero">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker">تطبيق حجز كراسي الحلاقة — مصر</div>
+      <h1>كرسي الحلاق محجوز ليك،<br>من غير ما <span class="hl">تستنى دورك</span>.</h1>
+      <p class="sub">
+        العميل بيختار المحل والحلاق والميعاد، ويدفع <b>عربون أونلاين وقت الحجز</b> —
+        والعربون ده هو عمولة المنصة نفسها. الباقي بيتدفع في المحل،
+        و<b>الحلاق ما بيدفعش لنا مليم</b>.
+      </p>
+      <div class="hero-cta">
+        <a class="btn" href="#demo">جرّب تحجز بنفسك</a>
+        <a class="btn ghost" href="#money">شوف الفلوس بتمشي إزاي</a>
+      </div>
+      <p class="hero-note" style="margin-top:16px">عرض توضيحي للفكرة ونموذج الشغل — بيانات المحلات في الديمو تجريبية.</p>
+    </div>
+
+    <div class="stats" aria-label="أرقام نموذج الشغل">
+      <div class="stat-main">
+        <div class="big"><span class="num">18%</span></div>
+        <div class="cap">من سعر الحلاقة = العربون = عمولتنا <span>(النطاق 15–20% حسب المحل)</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-small">
+          <div class="v"><em class="num">0</em> جنيه</div>
+          <div class="l">بيتدفع من الحلاق للمنصة — العميل هو اللي بيدفع العربون</div>
+        </div>
+        <div class="stat-small">
+          <div class="v"><span class="num">20</span> حجز</div>
+          <div class="l">حقيقي في التجربة الأولى قبل أي توسّع</div>
+        </div>
+        <div class="stat-small">
+          <div class="v"><span class="num">1</span> حي</div>
+          <div class="l">ومحل واحد حقيقي نبدأ بيهم ونثبت النموذج</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="problems">
+    <div class="problem">
+      <div class="t">الانتظار والدور</div>
+      <p>العميل بينزل المحل يقعد يستنى دوره ساعة وأكتر، ومش عارف هيخلص إمتى.</p>
+    </div>
+    <div class="problem">
+      <div class="t">سعر مش واضح</div>
+      <p>السعر بيتقال بعد ما تخلص، وكل مرة رقم مختلف. مفيش سعر معلن قبل ما تقعد على الكرسي.</p>
+    </div>
+    <div class="problem">
+      <div class="t">حجز ما بيجيش</div>
+      <p>اللي بيحجز بالتليفون وما يجيش بيضيّع وقت الكرسي على الحلاق، من غير أي التزام.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BOOKING DEMO ================= -->
+<section id="demo">
+  <div class="wrap">
+    <div class="kicker">الديمو</div>
+    <h2>جرّب الحجز زي العميل بالظبط <span class="demo-tag">نموذج تجريبي</span></h2>
+    <p class="lead">اختار المحل والخدمة والحلاق والميعاد، وشوف العربون بيتحسب قدامك لحظة بلحظة. أسماء المحلات والأسعار هنا للتوضيح بس.</p>
+
+    <div class="demo">
+      <div class="demo-head">
+        <div class="t">حجز جديد</div>
+        <div class="steps" id="stepPills">
+          <span data-step="0">المحل</span>
+          <span data-step="1">الخدمة</span>
+          <span data-step="2">الحلاق</span>
+          <span data-step="3">الميعاد</span>
+          <span data-step="4">التأكيد</span>
+        </div>
+      </div>
+
+      <div class="demo-body">
+        <div class="demo-main" id="demoMain"><!-- steps render here --></div>
+
+        <aside class="summary" aria-label="ملخص الحجز">
+          <h4>ملخص الحجز</h4>
+          <div class="sum-row"><span class="k">المحل</span><span class="v empty" id="sumShop">لسه ما اخترتش</span></div>
+          <div class="sum-row"><span class="k">الخدمة</span><span class="v empty" id="sumService">—</span></div>
+          <div class="sum-row"><span class="k">الحلاق</span><span class="v empty" id="sumBarber">—</span></div>
+          <div class="sum-row"><span class="k">الميعاد</span><span class="v empty" id="sumSlot">—</span></div>
+
+          <div class="sum-total">
+            <div class="row"><span class="k">إجمالي الخدمة</span><span class="v num" id="sumTotal">0 جنيه</span></div>
+            <div class="row deposit"><span class="k">العربون أونلاين دلوقتي<br>(18% — عمولة Clipper)</span><span class="v num" id="sumDeposit">0 جنيه</span></div>
+            <div class="row"><span class="k">الباقي في المحل</span><span class="v num" id="sumRest">0 جنيه</span></div>
+          </div>
+          <p class="sum-note">العربون بيتدفع أونلاين وقت الحجز وبيتخصم من حسابك في المحل. الحلاق بياخد سعر الخدمة كامل، وClipper ما بتاخدش منه حاجة.</p>
+          <button class="btn" id="confirmBtn" disabled>أكّد الحجز وادفع العربون</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="kicker">بيشتغل إزاي</div>
+    <h2>نفس الحجز، من ناحيتين</h2>
+    <p class="lead">العميل بيحجز في دقيقة، والحلاق بيستقبل حجز مؤكد بعربون مدفوع — مش وعد بالتليفون.</p>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="who">من ناحية العميل</div>
+        <h3>احجز، ادفع العربون، وروح على ميعادك</h3>
+        <ol class="flow">
+          <li><b>يختار المحل</b> القريب منه ويشوف خدماته وأسعارها ومدة كل خدمة.</li>
+          <li><b>يختار الحلاق والكرسي</b> والميعاد الفاضي اللي يناسبه.</li>
+          <li><b>يدفع العربون أونلاين</b> — 18% من سعر الخدمة — وياخد كود الحجز.</li>
+          <li><b>يوصل في ميعاده</b> يلاقي الكرسي جاهز، ويدفع الباقي في المحل بالسعر اللي شافه.</li>
+          <li><b>بعد الخدمة</b> بيوصله سؤال على واتساب: الخدمة كانت تمام؟</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="who">من ناحية الحلاق</div>
+        <h3>حجوزات مؤكدة، وكرسي ما بيقفش فاضي</h3>
+        <ol class="flow">
+          <li><b>بيسجّل محله</b> وخدماته بأسعارها ومددها، وكراسيه وحلاقينه.</li>
+          <li><b>المواعيد الفاضية بس</b> هي اللي بتظهر للعميل — مفيش حجزين على نفس الكرسي.</li>
+          <li><b>كل حجز جاي بعربون مدفوع</b>، فالعميل ملتزم ييجي أو يخسر عربونه.</li>
+          <li><b>بياخد سعر الخدمة كامل</b> من العميل في المحل — Clipper ما بتخصمش منه حاجة.</li>
+          <li><b>اللي ما يجيش أو يرفض يدفع</b> بيتحظر تلقائيًا وبيتحط في القائمة السوداء.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MONEY MODEL ================= -->
+<section id="money">
+  <div class="wrap">
+    <div class="kicker">نموذج الفلوس</div>
+    <h2>العربون هو العمولة. ببساطة كده.</h2>
+    <p class="lead">مفيش اشتراك على الحلاق، ومفيش خصم من دخله. دخل Clipper بييجي من عربون العميل وقت الحجز، وكل حجز بيعدّي بيولّد دخل من أول يوم.</p>
+
+    <div class="money-grid">
+      <div class="example">
+        <div class="cut">مثال: حلاقة سعرها<br><span class="num">120</span> جنيه</div>
+        <div class="split">
+          <div class="row dep">
+            <span class="k"><b>العربون أونلاين وقت الحجز</b>18% من السعر — ده دخل Clipper</span>
+            <span class="v num">22 جنيه</span>
+          </div>
+          <div class="row">
+            <span class="k"><b>الباقي في المحل</b>العميل بيدفعه للحلاق بعد الخدمة</span>
+            <span class="v num">98 جنيه</span>
+          </div>
+          <div class="row zero">
+            <span class="k"><b>اللي بيدفعه الحلاق لـClipper</b>ولا مليم — بياخد سعر خدمته كامل</span>
+            <span class="v num">0 جنيه</span>
+          </div>
+        </div>
+        <div class="bar-split" aria-hidden="true">
+          <div class="a" style="width:18%"></div>
+          <div class="b" style="width:82%"></div>
+        </div>
+        <div class="bar-legend"><span>عربون أونلاين 18%</span><span>باقي في المحل 82%</span></div>
+      </div>
+
+      <div class="card">
+        <h3>ليه النموذج ده بيشتغل؟</h3>
+        <ul class="points">
+          <li><span class="n">العميل ملتزم:</span> اللي دفع عربون بييجي في ميعاده. مشكلة الحجز اللي ما بيجيش بتتحل من جذورها.</li>
+          <li><span class="n">الحلاق كسبان:</span> ما بيدفعش اشتراك ولا عمولة من دخله، وبياخد حجوزات مؤكدة بدل الانتظار العشوائي.</li>
+          <li><span class="n">الدخل من أول حجز:</span> كل حجز بيعدّي على المنصة بيولّد عمولته فورًا — مفيش انتظار لاشتراكات شهرية.</li>
+          <li><span class="n">النسبة مرنة:</span> العمولة من <b class="num">15%</b> لـ<b class="num">20%</b> حسب المحل، والافتراضي <b class="num">18%</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GUARANTEE ================= -->
+<section id="guarantee">
+  <div class="wrap">
+    <div class="kicker">الضمان</div>
+    <h2>وعد واضح للعميل، وحماية واضحة للحلاق</h2>
+    <p class="lead">الثقة هي اللي هتخلي الناس تحجز بدل ما تنزل تستنى. عشان كده الضمان مكتوب ومُلزم، مش كلام تسويقي.</p>
+
+    <div class="guarantee-grid">
+      <div class="g-item">
+        <div class="t"><span class="tick">✓</span>الكرسي جاهز في ميعادك</div>
+        <p>حجزت الساعة 6؟ الكرسي بتاعك الساعة 6. مفيش «استنى شوية لحد ما نخلّص اللي قبلك».</p>
+      </div>
+      <div class="g-item">
+        <div class="t"><span class="tick">✓</span>السعر اللي شفته هو اللي هتدفعه</div>
+        <p>سعر الخدمة معلن قبل الحجز، والباقي في المحل بيتحسب منه بالظبط — من غير مفاجآت.</p>
+      </div>
+      <div class="g-item">
+        <div class="t"><span class="tick">✓</span>متابعة على واتساب بعد الخدمة</div>
+        <p>بعد كل حجز بنسأل العميل على واتساب الخدمة كانت عاملة إيه، فأي مشكلة بتتلحق بدري.</p>
+      </div>
+      <div class="g-item">
+        <div class="t"><span class="tick">✓</span>حظر تلقائي للي ما يلتزمش</div>
+        <p>اللي يحجز وما يجيش أو يرفض يدفع بيتحظر تلقائيًا وبيتحط في القائمة السوداء، فكرسي الحلاق محمي.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PILOT & ROADMAP ================= -->
+<section id="pilot">
+  <div class="wrap">
+    <div class="kicker">خطة الانطلاق</div>
+    <h2>نبدأ صغير، ونثبت، وبعدين نكبّر</h2>
+    <p class="lead">مش هنفتح في كل حتة مرة واحدة. التجربة الأولى مركّزة عشان نقيس الحجز الحقيقي والالتزام قبل أي توسّع.</p>
+
+    <div class="pilot">
+      <h3>التجربة الأولى (Pilot)</h3>
+      <p>حي واحد، محل حقيقي واحد، وعشرين حجز حقيقي بأسماء وناس حقيقية — نقيس فيهم: العميل بييجي في ميعاده؟ الكرسي جاهز؟ السعر مظبوط؟ وبناءً على النتيجة نقرر التوسّع.</p>
+      <div class="nums">
+        <div class="item"><div class="v num">1</div><div class="l">حي واحد نركّز فيه الانطلاق</div></div>
+        <div class="item"><div class="v num">1</div><div class="l">محل حقيقي شريك في التجربة</div></div>
+        <div class="item"><div class="v num">20</div><div class="l">حجز حقيقي أول قبل التوسّع</div></div>
+      </div>
+    </div>
+
+    <div class="road">
+      <div class="card">
+        <div class="phase">بعد إثبات النموذج</div>
+        <h3>ظهور مموّل للمحلات</h3>
+        <p>المحل يقدر يدفع عشان يظهر الأول لعملاء منطقته — دخل إضافي فوق عمولة الحجز.</p>
+      </div>
+      <div class="card">
+        <div class="phase">بعد إثبات النموذج</div>
+        <h3>متجر لكل حلاق جوه Clipper</h3>
+        <p>كل حلاق يبقى ليه متجره الخاص جوه التطبيق يبيع منه منتجاته لعملائه.</p>
+      </div>
+      <div class="card">
+        <div class="phase">بعد إثبات النموذج</div>
+        <h3>زيارات بيت وفندق</h3>
+        <p>نفس الحجز والعربون، بس الخدمة توصل للعميل في بيته أو في الفندق.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="logo" style="margin-bottom:12px">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#04150b" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+            <path d="M8.5 8.2 20 19M8.5 15.8 20 5"/>
+          </svg>
+        </span>
+        <span>CLIPPER<small>BARBER BOOKING</small></span>
+      </div>
+      <p>Clipper بيحوّل حلاقة الشعر من انتظار عشوائي لحجز مؤكد بعربون: العميل بيضمن كرسيه وسعره، والحلاق بيضمن عميل ملتزم، والمنصة بتكسب من العربون نفسه.</p>
+      <p class="fine">صفحة عرض توضيحية للفكرة ونموذج الشغل. أسماء المحلات والخدمات والأسعار في الديمو تجريبية وليست بيانات تشغيل حقيقية.</p>
+    </div>
+    <a class="btn ghost" href="#demo">ارجع جرّب الحجز</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEPOSIT_RATE = 0.18;
+
+  /* ---- demo data (نموذج تجريبي) ---- */
+  var SHOPS = [
+    {
+      id:"shop1", name:"صالون النخبة", area:"مدينة نصر — شارع مكرم عبيد", note:"كراسي: 4 — تقييم العملاء ممتاز",
+      services:[
+        {id:"s1", name:"قص شعر", price:120, mins:30},
+        {id:"s2", name:"قص شعر + ذقن", price:180, mins:45},
+        {id:"s3", name:"حلاقة ذقن", price:70, mins:20},
+        {id:"s4", name:"قص + ذقن + تنظيف بشرة", price:250, mins:60}
+      ],
+      barbers:[
+        {id:"b1", name:"كابتن محمود", note:"كرسي 1 — خبرة 12 سنة"},
+        {id:"b2", name:"كابتن سامح", note:"كرسي 2 — متخصص فيد"},
+        {id:"b3", name:"أي حلاق فاضي", note:"أول كرسي يفضى في ميعادك"}
+      ],
+      slots:["12:00","12:30","1:00","2:00","3:00","4:00","5:00","6:00","7:00","8:00"],
+      taken:["2:00","6:00"]
+    },
+    {
+      id:"shop2", name:"Barber House", area:"المعادي — شارع 9", note:"كراسي: 3 — ستايل عصري",
+      services:[
+        {id:"s1", name:"قص شعر", price:150, mins:30},
+        {id:"s2", name:"قص شعر + ذقن", price:220, mins:50},
+        {id:"s3", name:"تشذيب ذقن", price:90, mins:20},
+        {id:"s4", name:"باقة العريس", price:400, mins:90}
+      ],
+      barbers:[
+        {id:"b1", name:"كابتن كريم", note:"كرسي 1 — صاحب المحل"},
+        {id:"b2", name:"كابتن يوسف", note:"كرسي 2 — متخصص قصات حديثة"},
+        {id:"b3", name:"أي حلاق فاضي", note:"أول كرسي يفضى في ميعادك"}
+      ],
+      slots:["11:00","12:00","1:00","2:30","4:00","5:30","6:30","7:30","8:30","9:30"],
+      taken:["1:00","5:30","8:30"]
+    },
+    {
+      id:"shop3", name:"صالون الأخوة", area:"شبرا — شارع شبرا الرئيسي", note:"كراسي: 5 — أسعار شعبية",
+      services:[
+        {id:"s1", name:"قص شعر", price:80, mins:25},
+        {id:"s2", name:"قص شعر + ذقن", price:120, mins:40},
+        {id:"s3", name:"حلاقة ذقن", price:50, mins:15},
+        {id:"s4", name:"قص أطفال", price:60, mins:20}
+      ],
+      barbers:[
+        {id:"b1", name:"الحاج حسن", note:"كرسي 1 — خبرة 25 سنة"},
+        {id:"b2", name:"كابتن وليد", note:"كرسي 3"},
+        {id:"b3", name:"أي حلاق فاضي", note:"أول كرسي يفضى في ميعادك"}
+      ],
+      slots:["10:00","11:00","12:00","1:00","2:00","3:00","4:00","5:00","6:00","7:00"],
+      taken:["12:00","4:00"]
+    }
+  ];
+
+  var state = { step:0, shop:null, service:null, barber:null, slot:null, confirmed:false, code:null };
+
+  var main = document.getElementById("demoMain");
+  var pills = document.querySelectorAll("#stepPills span");
+  var confirmBtn = document.getElementById("confirmBtn");
+
+  function egp(n){ return n + " جنيه"; }
+  function depositOf(total){ return Math.round(total * DEPOSIT_RATE); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function updateSummary(){
+    var total = state.service ? state.service.price : 0;
+    var dep = depositOf(total);
+
+    setSum("sumShop", state.shop ? state.shop.name : null, "لسه ما اخترتش");
+    setSum("sumService", state.service ? state.service.name + " — " + state.service.mins + " دقيقة" : null, "—");
+    setSum("sumBarber", state.barber ? state.barber.name : null, "—");
+    setSum("sumSlot", state.slot ? "النهاردة " + state.slot : null, "—");
+
+    document.getElementById("sumTotal").textContent = egp(total);
+    document.getElementById("sumDeposit").textContent = egp(dep);
+    document.getElementById("sumRest").textContent = egp(total - dep);
+
+    var ready = state.shop && state.service && state.barber && state.slot && !state.confirmed;
+    confirmBtn.disabled = !ready;
+    confirmBtn.textContent = state.confirmed
+      ? "الحجز اتأكد ✓"
+      : (ready ? "أكّد الحجز وادفع عربون " + egp(dep) : "أكّد الحجز وادفع العربون");
+
+    pills.forEach(function(p){
+      var s = parseInt(p.getAttribute("data-step"), 10);
+      p.className = state.confirmed ? "done" : (s === state.step ? "on" : (s < state.step ? "done" : ""));
+    });
+  }
+  function setSum(id, val, emptyText){
+    var el = document.getElementById(id);
+    el.textContent = val || emptyText;
+    el.className = "v" + (val ? "" : " empty");
+  }
+
+  function navButtons(backLabel){
+    return '<div class="demo-nav">' +
+      (state.step > 0 ? '<button class="btn ghost" data-act="back">رجوع</button>' : '<span></span>') +
+      '<span class="hero-note">' + (backLabel || "") + '</span></div>';
+  }
+
+  function render(){
+    if (state.confirmed) return renderConfirm();
+
+    if (state.step === 0){
+      main.innerHTML =
+        '<div class="step-label">خطوة 1 من 4</div>' +
+        '<div class="step-title">اختار المحل</div>' +
+        '<div class="choices">' + SHOPS.map(function(sh){
+          var min = Math.min.apply(null, sh.services.map(function(s){ return s.price; }));
+          return '<button class="choice' + (state.shop && state.shop.id === sh.id ? " sel" : "") + '" data-shop="' + sh.id + '">' +
+            '<span class="ct"><span>' + esc(sh.name) + '</span><span class="price">من <span class="num">' + min + '</span> جنيه</span></span>' +
+            '<span class="cd">' + esc(sh.area) + ' — ' + esc(sh.note) + '</span></button>';
+        }).join("") + '</div>' + navButtons("اضغط على المحل عشان تكمل");
+    }
+    else if (state.step === 1){
+      main.innerHTML =
+        '<div class="step-label">خطوة 2 من 4</div>' +
+        '<div class="step-title">اختار الخدمة — ' + esc(state.shop.name) + '</div>' +
+        '<div class="choices two">' + state.shop.services.map(function(sv){
+          var dep = depositOf(sv.price);
+          return '<button class="choice' + (state.service && state.service.id === sv.id ? " sel" : "") + '" data-service="' + sv.id + '">' +
+            '<span class="ct"><span>' + esc(sv.name) + '</span><span class="price num">' + sv.price + ' جنيه</span></span>' +
+            '<span class="cd">المدة ' + sv.mins + ' دقيقة — العربون أونلاين <b class="num">' + dep + ' جنيه</b> والباقي <span class="num">' + (sv.price - dep) + '</span> في المحل</span></button>';
+        }).join("") + '</div>' + navButtons("السعر والمدة واضحين قبل ما تحجز");
+    }
+    else if (state.step === 2){
+      main.innerHTML =
+        '<div class="step-label">خطوة 3 من 4</div>' +
+        '<div class="step-title">اختار الحلاق</div>' +
+        '<div class="choices">' + state.shop.barbers.map(function(b){
+          return '<button class="choice' + (state.barber && state.barber.id === b.id ? " sel" : "") + '" data-barber="' + b.id + '">' +
+            '<span class="ct"><span>' + esc(b.name) + '</span></span>' +
+            '<span class="cd">' + esc(b.note) + '</span></button>';
+        }).join("") + '</div>' + navButtons();
+    }
+    else if (state.step === 3){
+      main.innerHTML =
+        '<div class="step-label">خطوة 4 من 4</div>' +
+        '<div class="step-title">اختار الميعاد — النهاردة</div>' +
+        '<div class="slots">' + state.shop.slots.map(function(t){
+          var taken = state.shop.taken.indexOf(t) !== -1;
+          return '<button class="slot num' + (state.slot === t ? " sel" : "") + '" data-slot="' + t + '"' + (taken ? " disabled" : "") + '>' + t + (taken ? " — محجوز" : "") + '</button>';
+        }).join("") + '</div>' +
+        '<p class="sum-note" style="margin-top:18px">المواعيد اللي عليها خط محجوزة فعلًا على الكرسي ده — اللي بيظهر فاضي هو الفاضي بجد.</p>' +
+        navButtons(state.slot ? "راجع الملخص واضغط تأكيد الحجز" : "اختار ميعاد فاضي");
+    }
+    updateSummary();
+  }
+
+  function renderConfirm(){
+    var total = state.service.price;
+    var dep = depositOf(total);
+    main.innerHTML =
+      '<div class="confirm-box">' +
+        '<div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#04150b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>' +
+        '<h3>حجزك اتأكد، والكرسي مستنيك</h3>' +
+        '<p>ادفع العربون أونلاين ووري الكود ده في المحل.</p>' +
+        '<div class="code num" dir="ltr">' + esc(state.code) + '</div>' +
+        '<div class="confirm-lines">' +
+          '<div class="sum-row"><span class="k">المحل</span><span class="v">' + esc(state.shop.name) + ' — ' + esc(state.shop.area) + '</span></div>' +
+          '<div class="sum-row"><span class="k">الخدمة</span><span class="v">' + esc(state.service.name) + ' (' + state.service.mins + ' دقيقة)</span></div>' +
+          '<div class="sum-row"><span class="k">الحلاق</span><span class="v">' + esc(state.barber.name) + '</span></div>' +
+          '<div class="sum-row"><span class="k">الميعاد</span><span class="v">النهاردة <span class="num">' + esc(state.slot) + '</span></span></div>' +
+          '<div class="sum-row"><span class="k">العربون المدفوع أونلاين</span><span class="v num">' + dep + ' جنيه</span></div>' +
+          '<div class="sum-row"><span class="k">الباقي في المحل</span><span class="v num">' + (total - dep) + ' جنيه</span></div>' +
+        '</div>' +
+        '<p class="sum-note" style="max-width:440px;margin:18px auto 0">لو ما جيتش في ميعادك من غير إلغاء، العربون بيروح عليك والحساب بيتحظر. بعد الخدمة هنبعتلك على واتساب نسألك: كانت عاملة إيه؟</p>' +
+        '<div style="margin-top:24px"><button class="btn ghost" data-act="reset">اعمل حجز تاني</button></div>' +
+      '</div>';
+    updateSummary();
+  }
+
+  main.addEventListener("click", function(e){
+    var t = e.target.closest("button");
+    if (!t || t.disabled) return;
+
+    if (t.getAttribute("data-act") === "back"){ state.step = Math.max(0, state.step - 1); return render(); }
+    if (t.getAttribute("data-act") === "reset"){
+      state = { step:0, shop:null, service:null, barber:null, slot:null, confirmed:false, code:null };
+      return render();
+    }
+    var shopId = t.getAttribute("data-shop");
+    if (shopId){
+      var sh = SHOPS.filter(function(x){ return x.id === shopId; })[0];
+      if (!state.shop || state.shop.id !== sh.id){
+        state.shop = sh; state.service = null; state.barber = null; state.slot = null;
+      }
+      state.step = 1; return render();
+    }
+    var svId = t.getAttribute("data-service");
+    if (svId){
+      state.service = state.shop.services.filter(function(x){ return x.id === svId; })[0];
+      state.step = 2; return render();
+    }
+    var bId = t.getAttribute("data-barber");
+    if (bId){
+      state.barber = state.shop.barbers.filter(function(x){ return x.id === bId; })[0];
+      state.step = 3; return render();
+    }
+    var slot = t.getAttribute("data-slot");
+    if (slot){ state.slot = slot; return render(); }
+  });
+
+  confirmBtn.addEventListener("click", function(){
+    if (confirmBtn.disabled || state.confirmed) return;
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "CLP-";
+    for (var i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    state.code = code;
+    state.confirmed = true;
+    state.step = 4;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
