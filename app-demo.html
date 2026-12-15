@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1512">
+<title>Clipper — احجز حلاقك</title>
+<style>
+:root{
+  --bg:#0b1512; --surface:#122019; --surface2:#182a21; --line:#22382c;
+  --green:#1fbf75; --green-d:#148a54; --gold:#e8c476;
+  --text:#eef6f1; --muted:#9db8aa; --danger:#ff7a7a;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  background:#060c0a;color:var(--text);
+  display:flex;justify-content:center;min-height:100dvh;
+}
+#phone{
+  width:100%;max-width:430px;min-height:100dvh;position:relative;
+  background:var(--bg);display:flex;flex-direction:column;
+  box-shadow:0 0 60px rgba(0,0,0,.6);
+}
+/* Splash */
+#splash{
+  position:absolute;inset:0;z-index:60;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .5s ease;
+}
+#splash.hide{opacity:0;pointer-events:none}
+.logo-mark{width:92px;height:92px;border-radius:26px;background:linear-gradient(145deg,var(--green),var(--green-d));
+  display:flex;align-items:center;justify-content:center;box-shadow:0 14px 40px rgba(31,191,117,.35)}
+#splash h1{margin:0;font-size:38px;letter-spacing:.5px}
+#splash p{margin:0;color:var(--muted);font-size:15px}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--green);
+  animation:spin .8s linear infinite;margin-top:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* App bar */
+header{
+  position:sticky;top:0;z-index:20;background:rgba(11,21,18,.92);backdrop-filter:blur(8px);
+  padding:14px 18px 10px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo-mark{width:38px;height:38px;border-radius:11px;box-shadow:none}
+.brand b{font-size:20px}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.icon-btn .dot{position:absolute;top:8px;inset-inline-start:9px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+/* Main */
+main{flex:1;padding:16px 16px 96px;overflow-y:auto}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(135deg,#14532d,#0e2a1c);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font-size:22px;line-height:1.35}
+.hero p{margin:0;color:#cfe8d8;font-size:14px;line-height:1.7}
+.search{margin-top:14px;display:flex;gap:8px}
+.search input{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;color:var(--text);font-size:15px;outline:none;font-family:inherit}
+.search input::placeholder{color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--green);border-color:var(--green);color:#04150c;font-weight:700}
+h3.section{margin:6px 0 12px;font-size:17px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:14px}
+.card .cover{height:118px;position:relative}
+.card .cover svg{position:absolute;inset:0;width:100%;height:100%}
+.badge{position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.55);color:var(--gold);
+  font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.card .body{padding:14px 16px 16px}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card h4{margin:0;font-size:17px}
+.rating{color:var(--gold);font-weight:700;font-size:14px;white-space:nowrap}
+.meta{color:var(--muted);font-size:13px;margin:6px 0 12px;line-height:1.7}
+.price{font-size:15px}.price b{color:var(--green);font-size:17px}
+.btn{background:var(--green);color:#04150c;border:none;border-radius:12px;padding:11px 22px;
+  font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.block{width:100%;padding:15px;font-size:16px}
+.btn:disabled{opacity:.4;cursor:default}
+/* Bottom nav */
+nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:30;
+  background:rgba(14,26,20,.97);border-top:1px solid var(--line);
+  display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border-radius:12px}
+nav button.on{color:var(--green);font-weight:700}
+nav svg{width:23px;height:23px}
+/* Booking sheet */
+#sheet-wrap{position:absolute;inset:0;z-index:40;display:none}
+#sheet-wrap.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet{position:absolute;bottom:0;left:0;right:0;max-height:92dvh;overflow-y:auto;
+  background:var(--surface);border-top:1px solid var(--line);border-radius:24px 24px 0 0;
+  padding:10px 18px calc(20px + env(safe-area-inset-bottom));animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 14px}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.steps{display:flex;gap:6px;margin:14px 0 18px}
+.steps i{flex:1;height:4px;border-radius:99px;background:var(--line)}
+.steps i.on{background:var(--green)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;
+  background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  margin-bottom:10px;color:var(--text);font-family:inherit;font-size:15px;cursor:pointer}
+.opt small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.6}
+.opt.sel{border-color:var(--green);background:#14301f}
+.opt .amt{color:var(--green);font-weight:700;white-space:nowrap}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.slot{padding:11px 0;text-align:center;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--text);font-family:inherit;font-size:14px;cursor:pointer}
+.slot.sel{background:var(--green);color:#04150c;font-weight:700;border-color:var(--green)}
+.slot.full{opacity:.35;text-decoration:line-through;cursor:default}
+.summary{background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.summary .line{display:flex;justify-content:space-between;font-size:14.5px;padding:5px 0;color:var(--muted)}
+.summary .line b{color:var(--text)}
+.summary .line.total{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-size:16px}
+.summary .line.total b{color:var(--green)}
+.note{font-size:13px;color:var(--muted);line-height:1.8;margin:0 0 16px}
+.success{text-align:center;padding:14px 0 6px}
+.success .tick{width:78px;height:78px;margin:0 auto 14px;border-radius:50%;background:#14301f;
+  border:2px solid var(--green);display:flex;align-items:center;justify-content:center}
+.success h3{font-size:21px}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;line-height:1.9;font-size:15px}
+.booking-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.booking-card .st{color:var(--green);font-weight:700;font-size:13px}
+.wallet-card{background:linear-gradient(135deg,#14532d,#0e2a1c);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.wallet-card .bal{font-size:32px;font-weight:800;margin:6px 0 2px}
+.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,var(--green),var(--green-d));
+  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#04150c}
+.menu-item{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;color:var(--text);
+  font-family:inherit;font-size:15px;cursor:pointer;text-align:start}
+footer.demo-note{text-align:center;color:var(--muted);font-size:12px;padding:18px 0 4px;line-height:1.8}
+/* Offline overlay */
+#offline{position:absolute;inset:0;z-index:70;background:var(--bg);display:none;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:8px}
+#offline.show{display:flex}
+#offline h2{margin:14px 0 4px;font-size:23px}
+#offline p{margin:0;color:var(--muted);line-height:1.9;font-size:15px}
+#toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%) translateY(16px);z-index:80;
+  background:#e8f5ee;color:#0b2a1a;font-weight:700;font-size:14px;padding:12px 20px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="phone">
+
+  <!-- Splash -->
+  <div id="splash">
+    <div class="logo-mark" id="splash-logo"></div>
+    <h1>Clipper</h1>
+    <p>احجز حلاقك، وكرسيك جاهز في معادك</p>
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Offline -->
+  <div id="offline">
+    <svg width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="#1fbf75" stroke-width="1.6" stroke-linecap="round">
+      <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+      <line x1="12" y1="20" x2="12.01" y2="20"/><line x1="2" y1="2" x2="22" y2="22" stroke="#ff7a7a"/>
+    </svg>
+    <h2>مفيش اتصال بالإنترنت</h2>
+    <p>حجوزاتك محفوظة ومش هتضيع.<br>أول ما النت يرجع هنكمل من مكان ما وقفنا.</p>
+    <button class="btn" style="margin-top:16px" onclick="checkOnline()">حاول تاني</button>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="logo-mark" id="bar-logo"></div>
+      <div><b>Clipper</b><small>حجز صالونات الحلاقة</small></div>
+    </div>
+    <button class="icon-btn" onclick="toast('عندك إشعار: عرض خصم على أول حجز')" aria-label="الإشعارات">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="dot"></span>
+    </button>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <h2>كرسيك محجوز، من غير انتظار</h2>
+        <p>اختار الصالون والحلاق والمعاد، وادفع عربون بسيط أونلاين والباقي في المحل.</p>
+        <div class="search">
+          <input id="search" type="search" placeholder="دور على صالون أو منطقة…" oninput="renderShops()">
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <h3 class="section">صالونات قريبة منك</h3>
+      <div id="shops"></div>
+      <footer class="demo-note">نسخة تجريبية حية من تطبيق Clipper — البيانات المعروضة للتجربة</footer>
+    </section>
+
+    <!-- Bookings -->
+    <section class="view" id="view-bookings">
+      <h3 class="section">حجوزاتي</h3>
+      <div id="bookings-list"></div>
+    </section>
+
+    <!-- Wallet -->
+    <section class="view" id="view-wallet">
+      <h3 class="section">المحفظة والعروض</h3>
+      <div class="wallet-card">
+        <div style="color:#cfe8d8;font-size:14px">رصيد المحفظة</div>
+        <div class="bal" id="wallet-bal">0 ج.م</div>
+        <div style="color:#cfe8d8;font-size:13px">بيتضاف هنا أي عربون مسترد لو الحلاق اعتذر</div>
+      </div>
+      <div class="card"><div class="body">
+        <div class="row"><h4>خصم أول حجز</h4><span class="rating">CLIPPER20</span></div>
+        <p class="meta">خصم 20% على أول حجز ليك في أي صالون مشارك.</p>
+        <button class="btn ghost" onclick="toast('تم نسخ كود الخصم CLIPPER20')">انسخ الكود</button>
+      </div></div>
+      <div class="card"><div class="body">
+        <div class="row"><h4>ضمان Clipper</h4></div>
+        <p class="meta">كرسيك جاهز في معادك والسعر ثابت زي ما شفته. لو الحلاق اعتذر، العربون بيرجع لمحفظتك فورًا.</p>
+      </div></div>
+    </section>
+
+    <!-- Profile -->
+    <section class="view" id="view-profile">
+      <div class="profile-head">
+        <div class="avatar">م</div>
+        <div><b style="font-size:19px">أهلًا بيك في Clipper</b>
+        <div style="color:var(--muted);font-size:13.5px;margin-top:3px">حساب تجريبي للعرض</div></div>
+      </div>
+      <button class="menu-item" onclick="switchTab('bookings')"><span>حجوزاتي</span><span>‹</span></button>
+      <button class="menu-item" onclick="switchTab('wallet')"><span>المحفظة والعروض</span><span>‹</span></button>
+      <button class="menu-item" onclick="toast('الدعم متاح واتساب على مدار اليوم')"><span>الدعم والمساعدة</span><span>‹</span></button>
+      <button class="menu-item" onclick="toast('دي نسخة تجريبية حية للعرض')"><span>عن التطبيق</span><span>‹</span></button>
+      <footer class="demo-note">نسخة تجريبية حية — Clipper</footer>
+    </section>
+  </main>
+
+  <!-- Booking sheet -->
+  <div id="sheet-wrap">
+    <div class="scrim" onclick="closeSheet()"></div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <nav id="bottom-nav"></nav>
+</div>
+<script>
+const scissors = '<svg width="52%" height="52%" viewBox="0 0 24 24" fill="none" stroke="#04150c" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>';
+document.getElementById('splash-logo').innerHTML = scissors;
+document.getElementById('bar-logo').innerHTML = scissors;
+setTimeout(()=>document.getElementById('splash').classList.add('hide'), 1400);
+
+/* ---------- Data (demo) ---------- */
+const AREAS = ['الكل','مدينة نصر','المعادي','مصر الجديدة','المنصورة'];
+const SHOPS = [
+  {id:1,name:'صالون النخبة',area:'مدينة نصر',rating:4.9,reviews:412,dist:'0.8 كم',from:150,hue:150,
+   barbers:[{name:'كابتن أحمد',spec:'قصات كلاسيك وفيد'},{name:'كابتن يوسف',spec:'لحية وتشذيب'}]},
+  {id:2,name:'Barber House',area:'المعادي',rating:4.8,reviews:356,dist:'1.6 كم',from:200,hue:170,
+   barbers:[{name:'كابتن كريم',spec:'قصات عصرية'},{name:'كابتن سامح',spec:'عناية بالبشرة'}]},
+  {id:3,name:'صالون الأصدقاء',area:'مصر الجديدة',rating:4.7,reviews:289,dist:'2.3 كم',from:120,hue:130,
+   barbers:[{name:'كابتن محمود',spec:'قص ولحية'},{name:'كابتن عمر',spec:'قصات أطفال'}]},
+  {id:4,name:'Clip & Style',area:'المنصورة',rating:4.9,reviews:501,dist:'0.5 كم',from:100,hue:190,
+   barbers:[{name:'كابتن إسلام',spec:'فيد وتدرجات'},{name:'كابتن هاني',spec:'حلاقة تقليدية'}]},
+];
+const SERVICES = [
+  {id:'cut',name:'قص شعر',desc:'قص وتشطيب بالماكينة والمقص',price:150,dur:'30 دقيقة'},
+  {id:'beard',name:'تشذيب لحية',desc:'تحديد وتشذيب مع فوطة سخنة',price:80,dur:'20 دقيقة'},
+  {id:'combo',name:'قص + لحية',desc:'الباقة الكاملة بسعر أوفر',price:200,dur:'45 دقيقة'},
+  {id:'care',name:'عناية بالبشرة',desc:'تنظيف بشرة وماسك',price:180,dur:'40 دقيقة'},
+];
+const SLOTS = ['12:00','12:30','1:00','1:30','2:00','3:00','4:00','5:00','6:00','7:00','8:00','9:00'];
+const FULL = ['1:30','5:00'];
+let area = 'الكل';
+let bookings = [];
+let wallet = 0;
+let flow = null;
+
+/* ---------- Nav ---------- */
+const TABS = [
+  {id:'home',label:'الرئيسية',icon:'<path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/>'},
+  {id:'bookings',label:'الحجوزات',icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'},
+  {id:'wallet',label:'المحفظة',icon:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="16.5" cy="12" r="1.4"/>'},
+  {id:'profile',label:'حسابي',icon:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'},
+];
+const nav = document.getElementById('bottom-nav');
+nav.innerHTML = TABS.map(t =>
+  `<button data-tab="${t.id}" onclick="switchTab('${t.id}')">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
+     ${t.label}</button>`).join('');
+function switchTab(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+id));
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.tab===id));
+  document.querySelector('main').scrollTop = 0;
+}
+switchTab('home');
+
+/* ---------- Shops ---------- */
+const chipsEl = document.getElementById('chips');
+function renderChips(){
+  chipsEl.innerHTML = AREAS.map(a =>
+    `<button class="chip ${a===area?'on':''}" onclick="area='${a}';renderChips();renderShops()">${a}</button>`).join('');
+}
+function coverSVG(hue){
+  return `<svg viewBox="0 0 400 118" preserveAspectRatio="none">
+    <defs><linearGradient id="g${hue}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="hsl(${hue},55%,26%)"/><stop offset="1" stop-color="hsl(${hue+30},60%,13%)"/>
+    </linearGradient></defs>
+    <rect width="400" height="118" fill="url(#g${hue})"/>
+    <circle cx="345" cy="18" r="52" fill="rgba(255,255,255,.07)"/>
+    <circle cx="38" cy="108" r="40" fill="rgba(255,255,255,.05)"/>
+    <g transform="translate(322,34) scale(2.1)" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.7" stroke-linecap="round">
+      <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+      <line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/>
+      <line x1="8.12" y1="8.12" x2="12" y2="12"/></g>
+  </svg>`;
+}
+function renderShops(){
+  const q = document.getElementById('search').value.trim();
+  const list = SHOPS.filter(s =>
+    (area==='الكل' || s.area===area) &&
+    (!q || s.name.includes(q) || s.area.includes(q)));
+  document.getElementById('shops').innerHTML = list.length ? list.map(s => `
+    <article class="card">
+      <div class="cover">${coverSVG(s.hue)}<span class="badge">كرسي متاح النهاردة</span></div>
+      <div class="body">
+        <div class="row"><h4>${s.name}</h4>
+          <span class="rating">★ ${s.rating} <span style="color:var(--muted);font-weight:400">(${s.reviews})</span></span></div>
+        <p class="meta">${s.area} · على بعد ${s.dist}<br>حلاقين: ${s.barbers.map(b=>b.name).join('، ')}</p>
+        <div class="row">
+          <span class="price">يبدأ من <b>${s.from} ج.م</b></span>
+          <button class="btn" onclick="startBooking(${s.id})">احجز</button>
+        </div>
+      </div>
+    </article>`).join('')
+  : '<div class="empty">مفيش صالونات مطابقة لبحثك.<br>جرب منطقة تانية.</div>';
+}
+renderChips(); renderShops();
+
+/* ---------- Booking flow ---------- */
+const wrap = document.getElementById('sheet-wrap');
+const sheet = document.getElementById('sheet');
+function openSheet(html){ sheet.innerHTML = '<div class="grab"></div>' + html; wrap.classList.add('open'); sheet.scrollTop=0; }
+function closeSheet(){ wrap.classList.remove('open'); flow = null; }
+function stepsBar(n){ return `<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`; }
+
+function startBooking(shopId){
+  flow = {shop: SHOPS.find(s=>s.id===shopId), barber:null, service:null, slot:null};
+  stepBarber();
+}
+function stepBarber(){
+  openSheet(`<h3>${flow.shop.name}</h3>
+    <p class="note" style="margin:0">اختار الحلاق اللي هتحجز معاه</p>${stepsBar(1)}
+    ${flow.shop.barbers.map((b,i)=>`
+      <button class="opt" onclick="pickBarber(${i})">
+        <span>${b.name}<small>${b.spec}</small></span><span class="amt">‹</span>
+      </button>`).join('')}
+    <button class="btn ghost block" onclick="closeSheet()">إلغاء</button>`);
+}
+function pickBarber(i){ flow.barber = flow.shop.barbers[i]; stepService(); }
+function stepService(){
+  openSheet(`<h3>اختار الخدمة</h3>
+    <p class="note" style="margin:0">مع ${flow.barber.name} في ${flow.shop.name}</p>${stepsBar(2)}
+    ${SERVICES.map(s=>`
+      <button class="opt" onclick="pickService('${s.id}')">
+        <span>${s.name}<small>${s.desc} · ${s.dur}</small></span>
+        <span class="amt">${s.price} ج.م</span>
+      </button>`).join('')}
+    <button class="btn ghost block" onclick="stepBarber()">رجوع</button>`);
+}
+function pickService(id){ flow.service = SERVICES.find(s=>s.id===id); stepSlot(); }
+function stepSlot(){
+  openSheet(`<h3>اختار المعاد</h3>
+    <p class="note" style="margin:0">النهاردة · ${flow.service.name} مع ${flow.barber.name}</p>${stepsBar(3)}
+    <div class="slots">
+      ${SLOTS.map(t=>`<button class="slot ${FULL.includes(t)?'full':''}" ${FULL.includes(t)?'disabled':''}
+        onclick="pickSlot('${t}',this)">${t}</button>`).join('')}
+    </div>
+    <button class="btn block" id="slot-next" disabled onclick="stepConfirm()">التالي</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost block" onclick="stepService()">رجوع</button>`);
+}
+function pickSlot(t, el){
+  flow.slot = t;
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('slot-next').disabled = false;
+}
+function stepConfirm(){
+  const total = flow.service.price;
+  const deposit = Math.round(total * 0.18);
+  const rest = total - deposit;
+  flow.deposit = deposit; flow.rest = rest;
+  openSheet(`<h3>تأكيد الحجز</h3>
+    <p class="note" style="margin:0">راجع التفاصيل قبل الدفع</p>${stepsBar(4)}
+    <div class="summary">
+      <div class="line"><span>الصالون</span><b>${flow.shop.name} — ${flow.shop.area}</b></div>
+      <div class="line"><span>الحلاق</span><b>${flow.barber.name}</b></div>
+      <div class="line"><span>الخدمة</span><b>${flow.service.name}</b></div>
+      <div class="line"><span>المعاد</span><b>النهاردة الساعة ${flow.slot}</b></div>
+      <div class="line"><span>إجمالي الخدمة</span><b>${total} ج.م</b></div>
+      <div class="line"><span>عربون أونلاين دلوقتي (18%)</span><b>${deposit} ج.م</b></div>
+      <div class="line total"><span>الباقي في المحل</span><b>${rest} ج.م</b></div>
+    </div>
+    <p class="note">العربون بيضمن كرسيك في معادك. لو الحلاق اعتذر أو المعاد اتلغى من ناحيته، العربون بيرجع لمحفظتك فورًا.</p>
+    <button class="btn block" onclick="payDeposit(this)">ادفع العربون ${deposit} ج.م وأكد الحجز</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost block" onclick="stepSlot()">رجوع</button>`);
+}
+function payDeposit(btn){
+  btn.disabled = true; btn.textContent = 'جاري تأكيد الدفع…';
+  setTimeout(()=>{
+    bookings.unshift({...flow, code:'CLP-' + Math.floor(1000 + Math.random()*9000)});
+    renderBookings();
+    openSheet(`<div class="success">
+      <div class="tick"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1fbf75" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3>تم تأكيد حجزك</h3>
+      <p class="note">كرسيك محجوز مع ${flow.barber.name} في ${flow.shop.name}<br>
+      النهاردة الساعة ${flow.slot} · كود الحجز <b style="color:var(--text)">${bookings[0].code}</b><br>
+      هتدفع ${flow.rest} ج.م بس في المحل.</p>
+      <button class="btn block" onclick="closeSheet();switchTab('bookings')">شوف حجوزاتي</button>
+    </div>`);
+    toast('تم تأكيد الحجز بنجاح');
+  }, 900);
+}
+
+/* ---------- Bookings ---------- */
+function renderBookings(){
+  const el = document.getElementById('bookings-list');
+  el.innerHTML = bookings.length ? bookings.map(b => `
+    <div class="booking-card">
+      <div class="row" style="display:flex;justify-content:space-between">
+        <b>${b.shop.name}</b><span class="st">مؤكد ✓</span></div>
+      <p class="meta" style="margin-bottom:0">
+        ${b.service.name} مع ${b.barber.name}<br>
+        النهاردة الساعة ${b.slot} · كود ${b.code}<br>
+        اتدفع عربون ${b.deposit} ج.م · الباقي في المحل ${b.rest} ج.م</p>
+    </div>`).join('')
+  : `<div class="empty">لسه مفيش حجوزات.<br>اختار صالون من الرئيسية واحجز أول معاد ليك.
+     <div style="height:16px"></div>
+     <button class="btn" onclick="switchTab('home')">تصفح الصالونات</button></div>`;
+}
+renderBookings();
+document.getElementById('wallet-bal').textContent = wallet + ' ج.م';
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------- Offline handling ---------- */
+const offlineEl = document.getElementById('offline');
+function updateOnline(){
+  offlineEl.classList.toggle('show', !navigator.onLine);
+  if (navigator.onLine) toast('رجع الاتصال بالإنترنت');
+}
+function checkOnline(){
+  if (navigator.onLine) updateOnline();
+  else toast('لسه مفيش اتصال، حاول كمان شوية');
+}
+window.addEventListener('offline', updateOnline);
+window.addEventListener('online', updateOnline);
+if (!navigator.onLine) offlineEl.classList.add('show');
+</script>
+</body>
+</html>
